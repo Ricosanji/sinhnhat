@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hộp Quà ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Nunito:wght@300;400;600;800&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #0d0015;
+  min-height: 100vh;
+  font-family: 'Nunito', sans-serif;
+  overflow-x: hidden;
+  overflow-y: auto;
+  position: relative;
+}
+
+/* Stage management */
+.stage { position: fixed; top:0;left:0;width:100%;height:100%; display:none; align-items:center; justify-content:center; flex-direction:column; }
+.stage.active { display: flex; }
+#stage-open.active { position: relative; min-height: 100vh; height: auto; }
+
+/* ====== GIFT BOX STAGE ====== */
+#stage-gift { background: radial-gradient(ellipse at center, #1a0030 0%, #0d0015 70%); }
+
+/* Floating hearts background */
+.heart-float {
+  position: fixed;
+  pointer-events: none;
+  z-index: 1;
+  animation: heartRise linear infinite;
+  opacity: 0;
+}
+@keyframes heartRise {
+  0% { opacity: 0; transform: translateY(0) scale(0.5) rotate(0deg); }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-100vh) scale(1) rotate(360deg); }
+}
+
+.gift-label {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(20px, 3.5vw, 30px);
+  color: rgba(255,200,220,0.7);
+  margin-bottom: 15px;
+  letter-spacing: 3px;
+  z-index: 10;
+  text-align: center;
+}
+
+/* The Gift Box */
+.gift-box-wrapper {
+  position: relative;
+  z-index: 10;
+  cursor: pointer;
+  animation: giftFloat 3s ease-in-out infinite;
+}
+
+@keyframes giftFloat {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-20px) rotate(2deg); }
+}
+
+.gift-box-wrapper:hover { animation: giftHover 0.3s ease-in-out; }
+@keyframes giftHover {
+  0%,100%{transform:scale(1);} 50%{transform:scale(1.05);}
+}
+
+/* SVG gift box */
+.gift-svg { width: min(260px, 70vw); height: auto; filter: drop-shadow(0 10px 40px rgba(255,50,150,0.5)) drop-shadow(0 0 80px rgba(200,0,100,0.3)); }
+
+.gift-glow { position: absolute; top:50%; left:50%; width:120%; height:120%; transform:translate(-50%,-50%); background:radial-gradient(circle, rgba(255,100,150,0.2), transparent 70%); border-radius:50%; animation:glowPulse 2s ease-in-out infinite; z-index:-1; pointer-events:none; }
+@keyframes glowPulse { 0%,100%{opacity:0.5;transform:translate(-50%,-50%) scale(1);} 50%{opacity:1;transform:translate(-50%,-50%) scale(1.1);} }
+
+.gift-tap-hint {
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  color: rgba(255,200,220,0.5);
+  margin-top: 20px;
+  letter-spacing: 3px;
+  animation: blink 2s ease-in-out infinite;
+  z-index: 10;
+}
+@keyframes blink { 0%,100%{opacity:0.4;} 50%{opacity:1;} }
+
+/* ====== OPEN STAGE ====== */
+#stage-open {
+  background: #0d0015;
+  flex-direction: column;
+  padding: 30px 20px 60px;
+  gap: 0;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Music notes */
+.music-canvas {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Photo frame */
+.photo-showcase {
+  position: relative;
+  z-index: 10;
+  margin-top: 20px;
+  text-align: center;
+}
+
+.photo-frame-big {
+  display: inline-block;
+  background: white;
+  padding: 12px 12px 45px;
+  box-shadow: 0 20px 60px rgba(255,100,150,0.3), 0 5px 15px rgba(0,0,0,0.5);
+  transform: rotate(-1deg);
+  transition: transform 0.3s;
+  overflow: hidden;
+}
+.photo-frame-big:hover { transform: rotate(0deg) scale(1.02); }
+
+.photo-showcase-img {
+  width: min(300px, 75vw);
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  display: block;
+}
+
+
+
+.photo-caption { margin-top: 10px; font-family: 'Dancing Script', cursive; color: rgba(200,120,150,0.8); font-size: 14px; }
+
+/* Letter */
+.letter-wrapper {
+  z-index: 10;
+  width: min(420px, 90vw);
+  margin-top: 25px;
+  margin-bottom: 30px;
+}
+
+.letter-envelope {
+  background: linear-gradient(145deg, #fff5f8, #fff0f5);
+  border: 1.5px solid rgba(255,150,180,0.4);
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 10px 40px rgba(255,100,150,0.2);
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: center;
+  position: relative;
+  overflow: visible;
+}
+
+.letter-envelope:not(.opened):hover { transform: translateY(-3px); box-shadow: 0 15px 50px rgba(255,100,150,0.3); }
+
+.envelope-icon { font-size: 50px; display: block; animation: envelopeBounce 2s ease-in-out infinite; }
+@keyframes envelopeBounce { 0%,100%{transform:scale(1);} 50%{transform:scale(1.1) rotate(5deg);} }
+
+.envelope-label {
+  font-family: 'Dancing Script', cursive;
+  font-size: 22px;
+  color: #e91e8c;
+  margin-top: 10px;
+  display: block;
+}
+.envelope-hint { font-size: 12px; color: #f48fb1; letter-spacing: 2px; margin-top: 5px; }
+
+/* Letter content */
+.letter-content {
+  display: none;
+  text-align: left;
+  padding: 5px;
+}
+.letter-envelope.opened .letter-content { display: block; }
+.letter-envelope.opened .envelope-icon,
+.letter-envelope.opened .envelope-label,
+.letter-envelope.opened .envelope-hint { display: none; }
+
+.letter-line {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  color: #5d1235;
+  line-height: 1.8;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.letter-line.visible { opacity: 1; transform: translateY(0); }
+
+.letter-signature {
+  font-family: 'Dancing Script', cursive;
+  font-size: 22px;
+  color: #e91e8c;
+  margin-top: 15px;
+  text-align: right;
+  opacity: 0;
+  transition: opacity 0.8s ease 0.3s;
+}
+.letter-signature.visible { opacity: 1; }
+
+/* Flying hearts */
+.fly-heart {
+  position: fixed;
+  pointer-events: none;
+  z-index: 100;
+  font-size: 20px;
+  animation: flyHeart 2s ease-out forwards;
+}
+@keyframes flyHeart {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-200px) scale(0.5) translateX(var(--drift)); }
+}
+
+/* One more surprise button */
+#surprise-btn {
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+  margin-bottom: 30px;
+}
+#surprise-btn.show { opacity: 1; pointer-events: all; }
+
+.btn-surprise {
+  background: linear-gradient(135deg, #ff6b9d, #e91e8c, #ff6b9d);
+  background-size: 200%;
+  border: none;
+  padding: 18px 40px;
+  border-radius: 50px;
+  font-family: 'Dancing Script', cursive;
+  font-size: 24px;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 10px 40px rgba(233,30,140,0.5);
+  animation: surpriseGlow 2s ease-in-out infinite, gradientMove 3s linear infinite;
+  transition: transform 0.2s;
+}
+.btn-surprise:hover { transform: scale(1.05); }
+@keyframes surpriseGlow { 0%,100%{box-shadow:0 10px 40px rgba(233,30,140,0.5);} 50%{box-shadow:0 15px 60px rgba(233,30,140,0.8);} }
+@keyframes gradientMove { 0%{background-position:0%;} 100%{background-position:200%;} }
+
+/* Wedding photo overlay */
+#wedding-overlay {
+  position: fixed; top:0;left:0;width:100%;height:100%;
+  background: rgba(0,0,0,0.95);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(15px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+  visibility: hidden;
+}
+#wedding-overlay.show { 
+  opacity: 1; 
+  pointer-events: all;
+  visibility: visible;
+}
+
+.wedding-frame {
+  background: white;
+  padding: 15px 15px 45px;
+  box-shadow: 0 30px 80px rgba(255,100,150,0.4);
+  transform: scale(0) rotate(-5deg);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  max-width: 85vw;
+  text-align: center;
+}
+#wedding-overlay.show .wedding-frame { transform: scale(1) rotate(-1deg); }
+
+.wedding-photo {
+  width: min(360px, 80vw);
+  height: auto;
+  max-height: 65vh;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+.wedding-placeholder {
+  width: min(380px, 80vw);
+  height: min(300px, 60vw);
+  background: linear-gradient(135deg, #ffd6e0, #ffb3c6, #ff85a1);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px;
+}
+.wedding-placeholder span { font-size: 80px; }
+.wedding-placeholder p { font-family: 'Dancing Script', cursive; font-size: 24px; color: white; text-align: center; }
+
+.wedding-msg {
+  font-family: 'Dancing Script', cursive;
+  font-size: 30px;
+  color: #ffd6e0;
+  margin-top: 25px;
+  text-align: center;
+  animation: fadeUp 1s ease 0.5s both;
+}
+.wedding-close { color: rgba(255,200,220,0.4); font-size: 13px; margin-top: 15px; cursor: pointer; letter-spacing: 2px; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<!-- STAGE 1: Gift box -->
+<div class="stage active" id="stage-gift">
+  <div class="gift-label">✨ Có Một Hộp Quà Cho Bé ✨</div>
+  
+  <div class="gift-box-wrapper" onclick="openGiftBox()">
+    <div class="gift-glow"></div>
+    <svg class="gift-svg" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Box body -->
+      <rect x="20" y="90" width="160" height="110" rx="8" fill="url(#boxGrad)" stroke="rgba(255,180,0,0.4)" stroke-width="1.5"/>
+      <!-- Box lid -->
+      <rect x="10" y="70" width="180" height="30" rx="8" fill="url(#lidGrad)" stroke="rgba(255,200,50,0.4)" stroke-width="1.5"/>
+      <!-- Ribbon vertical -->
+      <rect x="90" y="70" width="20" height="130" fill="url(#ribbonGrad)"/>
+      <!-- Ribbon horizontal -->
+      <rect x="10" y="80" width="180" height="15" fill="url(#ribbonGrad)"/>
+      <!-- Bow left -->
+      <ellipse cx="80" cy="70" rx="28" ry="16" transform="rotate(-30 80 70)" fill="url(#bowGrad)" opacity="0.9"/>
+      <!-- Bow right -->
+      <ellipse cx="120" cy="70" rx="28" ry="16" transform="rotate(30 120 70)" fill="url(#bowGrad)" opacity="0.9"/>
+      <!-- Bow center -->
+      <circle cx="100" cy="70" r="12" fill="url(#centerGrad)"/>
+      <!-- Stars/sparkles on box -->
+      <text x="45" y="145" font-size="22" fill="rgba(255,200,220,0.6)">💖</text>
+      <text x="120" y="160" font-size="18" fill="rgba(255,220,200,0.5)">✨</text>
+      <text x="50" y="180" font-size="14" fill="rgba(255,180,200,0.4)">🌸</text>
+      <defs>
+        <linearGradient id="boxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#c2185b"/>
+          <stop offset="100%" style="stop-color:#880e4f"/>
+        </linearGradient>
+        <linearGradient id="lidGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#e91e8c"/>
+          <stop offset="100%" style="stop-color:#c2185b"/>
+        </linearGradient>
+        <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#ffd700"/>
+          <stop offset="50%" style="stop-color:#fff9c4"/>
+          <stop offset="100%" style="stop-color:#ffd700"/>
+        </linearGradient>
+        <linearGradient id="bowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#ff8c00"/>
+          <stop offset="100%" style="stop-color:#ffd700"/>
+        </linearGradient>
+        <radialGradient id="centerGrad">
+          <stop offset="0%" style="stop-color:#fff9c4"/>
+          <stop offset="100%" style="stop-color:#ffd700"/>
+        </radialGradient>
+      </defs>
+    </svg>
+  </div>
+  
+  <p class="gift-tap-hint">TAP ĐỂ MỞ QUÀ ❤️</p>
+</div>
+
+<!-- STAGE 2: Open gift content -->
+<div class="stage" id="stage-open">
+  <canvas class="music-canvas" id="musicCanvas"></canvas>
+  
+  <div class="photo-showcase" id="photoShowcase">
+    <div class="photo-frame-big">
+      <img class="photo-showcase-img" src="anhcuoi/18.jpg" alt="Ảnh của chúng ta">
+    </div>
+    <div class="photo-caption">Ảnh của chúng ta 💕</div>
+  </div>
+  
+  <div class="letter-wrapper" id="letterWrapper">
+    <div class="letter-envelope" id="letterEnvelope" onclick="openLetter()">
+      <span class="envelope-icon">💌</span>
+      <span class="envelope-label">Một Lá Thư Từ Anh</span>
+      <p class="envelope-hint">Bấm để mở thư</p>
+      
+      <div class="letter-content" id="letterContent">
+        <!-- Lines will be added by JS -->
+      </div>
+      <div class="letter-signature" id="letterSig">Mãi yêu em ❤️ — Anh</div>
+    </div>
+  </div>
+  
+  <div id="surprise-btn">
+    <button class="btn-surprise" onclick="showWedding()">Một Chút Bất Ngờ❤️</button>
+  </div>
+</div>
+
+<!-- Wedding photo overlay -->
+<div id="wedding-overlay">
+  <div class="wedding-frame">
+    <img class="wedding-photo" src="anhcuoi/anhcuoi.jpg" alt="Ảnh cưới">
+  </div>
+  <div class="wedding-msg">Mãi Mãi Bên Nhau ❤️</div>
+  <div class="wedding-close" onclick="document.getElementById('wedding-overlay').classList.remove('show')">✕ Đóng lại</div>
+</div>
+
+<script>
+// Letter content - CUSTOMIZE HERE
+const letterLines = [
+  'Em yêu ơi,',
+  'Hôm nay là một ngày rất đặc biệt với anh...',
+  'Đó là ngày em bước vào cuộc đời anh,',
+  'và mọi thứ trở nên sáng hơn, đẹp hơn,',
+  'ý nghĩa hơn rất nhiều. 🌸',
+  '',
+  'Cảm ơn em đã luôn ở bên cạnh anh,',
+  'cảm ơn những nụ cười em dành cho anh,',
+  'những khoảnh khắc bình yên bên nhau,',
+  'và cả những lúc giận hờn rồi lại làm lành... 💕',
+  '',
+  'Sinh nhật em, anh chỉ ước một điều:',
+  'Mỗi ngày em đều hạnh phúc và được yêu thương,',
+  'bởi anh sẽ luôn ở đây, mãi mãi.',
+  '',
+  'Happy Birthday, bé yêu của anh! 🎂✨',
+];
+
+let letterOpened = false;
+let letterTimeout = null;
+
+// Open gift box
+function openGiftBox() {
+  // Explosion effect
+  for (let i = 0; i < 40; i++) {
+    const h = document.createElement('div');
+    h.className = 'fly-heart';
+    const emojis = ['❤️','💖','🌸','✨','💕','🌺','💗','🎉','🌟'];
+    h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    h.style.left = 30 + Math.random() * 40 + '%';
+    h.style.top = 40 + Math.random() * 20 + '%';
+    h.style.setProperty('--drift', (Math.random() - 0.5) * 200 + 'px');
+    h.style.animationDelay = Math.random() * 0.5 + 's';
+    h.style.fontSize = Math.random() * 20 + 15 + 'px';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 2500);
+  }
+  
+  // Play open sound
+  playOpenSound();
+  
+  setTimeout(() => {
+    const giftStage = document.getElementById('stage-gift');
+    const openStage = document.getElementById('stage-open');
+    giftStage.style.display = 'none';
+    openStage.style.cssText = 'display:flex; flex-direction:column; align-items:center; padding:30px 20px 80px; min-height:100vh; background:#0d0015; position:relative;';
+    startMusicNotes();
+    tryPlayMusic();
+  }, 600);
+}
+
+// Letter
+function openLetter() {
+  if (letterOpened) return;
+  letterOpened = true;
+  
+  const env = document.getElementById('letterEnvelope');
+  env.classList.add('opened');
+  
+  const content = document.getElementById('letterContent');
+  letterLines.forEach((line, i) => {
+    const el = document.createElement('span');
+    el.className = 'letter-line';
+    el.textContent = line || '\u00A0';
+    content.appendChild(el);
+  });
+  
+  // Animate lines one by one
+  const lines = content.querySelectorAll('.letter-line');
+  lines.forEach((line, i) => {
+    setTimeout(() => {
+      line.classList.add('visible');
+      // Spawn hearts occasionally
+      if (i % 3 === 0) spawnFloatingHeart();
+    }, i * 350 + 200);
+  });
+  
+  const totalTime = lines.length * 350 + 1000;
+  setTimeout(() => {
+    document.getElementById('letterSig').classList.add('visible');
+  }, totalTime);
+  
+  setTimeout(() => {
+    document.getElementById('surprise-btn').classList.add('show');
+  }, totalTime + 800);
+}
+
+function spawnFloatingHeart() {
+  const h = document.createElement('div');
+  h.className = 'fly-heart';
+  h.textContent = ['❤️','💕','💖','🌸'][Math.floor(Math.random() * 4)];
+  h.style.left = 10 + Math.random() * 80 + '%';
+  h.style.bottom = '30%';
+  h.style.setProperty('--drift', (Math.random() - 0.5) * 150 + 'px');
+  h.style.fontSize = Math.random() * 14 + 12 + 'px';
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 2000);
+}
+
+// Wedding
+function showWedding() {
+  document.getElementById('wedding-overlay').classList.add('show');
+}
+
+// Music notes canvas
+let musicRunning = false;
+const notes = ['♩','♪','♫','♬','𝅘𝅥𝅮','♩','♪'];
+
+function startMusicNotes() {
+  musicRunning = true;
+  const canvas = document.getElementById('musicCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  
+  const noteObjs = [];
+  
+  function addNote() {
+    noteObjs.push({
+      x: Math.random() * canvas.width,
+      y: canvas.height + 20,
+      note: notes[Math.floor(Math.random() * notes.length)],
+      size: Math.random() * 18 + 16,
+      speed: Math.random() * 1.5 + 0.8,
+      drift: (Math.random() - 0.5) * 0.5,
+      alpha: 1,
+      hue: Math.random() * 60 + 320, // pinks/purples
+      bounce: Math.random() * Math.PI * 2,
+    });
+  }
+  
+  setInterval(addNote, 400);
+  
+  function animate() {
+    if (!musicRunning) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    noteObjs.forEach((n, i) => {
+      n.y -= n.speed;
+      n.x += n.drift + Math.sin(n.bounce + Date.now() * 0.002) * 0.5;
+      n.bounce += 0.05;
+      
+      if (n.y < canvas.height * 0.3) {
+        n.alpha -= 0.01;
+      }
+      
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, n.alpha) * 0.7;
+      ctx.fillStyle = `hsl(${n.hue}, 80%, 75%)`;
+      ctx.shadowColor = `hsl(${n.hue}, 80%, 60%)`;
+      ctx.shadowBlur = 15;
+      ctx.font = `${n.size}px serif`;
+      ctx.fillText(n.note, n.x, n.y);
+      
+      // Little sparkle
+      if (Math.random() < 0.02) {
+        ctx.fillStyle = 'rgba(255,220,255,0.8)';
+        ctx.font = '10px serif';
+        ctx.fillText('✦', n.x + Math.random() * 20 - 10, n.y + Math.random() * 20 - 10);
+      }
+      ctx.restore();
+    });
+    
+    // Remove dead notes
+    for (let i = noteObjs.length - 1; i >= 0; i--) {
+      if (noteObjs[i].alpha <= 0 || noteObjs[i].y < -20) noteObjs.splice(i, 1);
+    }
+    
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+// Background floating hearts on stage 1
+for (let i = 0; i < 15; i++) {
+  const h = document.createElement('div');
+  h.className = 'heart-float';
+  h.textContent = ['❤️','💕','🌸','✨','💖','🌺'][Math.floor(Math.random() * 6)];
+  h.style.left = Math.random() * 100 + '%';
+  h.style.bottom = '-20px';
+  h.style.fontSize = Math.random() * 20 + 14 + 'px';
+  h.style.animationDuration = Math.random() * 8 + 8 + 's';
+  h.style.animationDelay = Math.random() * 8 + 's';
+  document.getElementById('stage-gift').appendChild(h);
+}
+
+// Sounds
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function getACtx() { if(!audioCtx) audioCtx = new AudioCtx(); return audioCtx; }
+
+function playOpenSound() {
+  try {
+    const ctx = getACtx();
+    const freqs = [523, 659, 784, 1047, 1319];
+    freqs.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.value = f;
+      gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.4);
+      osc.start(ctx.currentTime + i * 0.08);
+      osc.stop(ctx.currentTime + i * 0.08 + 0.4);
+    });
+  } catch(e) {}
+}
+
+// Global audio object so it persists
+let bgMusic = null;
+
+function tryPlayMusic() {
+  try {
+    bgMusic = new Audio('nhac/sinhnhat.mp3');
+    bgMusic.loop = true;
+    bgMusic.volume = 0;
+    const playPromise = bgMusic.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => {
+        // Fade in volume smoothly
+        let vol = 0;
+        const fadeIn = setInterval(() => {
+          vol = Math.min(vol + 0.05, 0.5);
+          bgMusic.volume = vol;
+          if (vol >= 0.5) clearInterval(fadeIn);
+        }, 100);
+      }).catch(e => {
+        // Autoplay blocked - retry on next user interaction
+        document.addEventListener('click', () => {
+          bgMusic.play().catch(() => {});
+        }, { once: true });
+      });
+    }
+  } catch(e) { console.log('Music error:', e); }
+}
+
+window.addEventListener('resize', () => {
+  const c = document.getElementById('musicCanvas');
+  if (c) { c.width = window.innerWidth; c.height = window.innerHeight; }
+});
+</script>
+</body>
+</html>

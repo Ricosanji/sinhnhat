@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Games 🎮</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Nunito:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: linear-gradient(135deg, #1a0030 0%, #2d0050 50%, #1a0040 100%);
+  min-height: 100vh;
+  font-family: 'Nunito', sans-serif;
+  overflow: hidden;
+  position: relative;
+}
+
+.particle { position: fixed; border-radius: 50%; pointer-events: none; animation: particleFloat linear infinite; }
+@keyframes particleFloat {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+}
+
+.game-section {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.6s ease;
+  padding: 20px; overflow-y: auto;
+}
+.game-section.active { opacity: 1; pointer-events: all; }
+
+.game-header { text-align: center; margin-bottom: 20px; }
+.game-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(28px, 5vw, 48px);
+  color: #ffd6e0;
+  filter: drop-shadow(0 0 15px rgba(255,150,180,0.5));
+}
+.game-subtitle { color: rgba(255,200,220,0.6); font-size: 14px; margin-top: 5px; }
+
+/* =============== MEMORY GAME =============== */
+#memory-section { justify-content: flex-start; padding-top: 50px; }
+
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  max-width: 460px;
+  width: 100%;
+}
+
+.card {
+  aspect-ratio: 1;
+  perspective: 600px;
+  cursor: pointer;
+  position: relative;
+}
+
+.card-inner {
+  width: 100%; height: 100%;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+  position: relative;
+}
+
+.card.flipped .card-inner { transform: rotateY(180deg); }
+.card.matched .card-inner { transform: rotateY(180deg); }
+
+.card-face {
+  position: absolute;
+  width: 100%; height: 100%;
+  border-radius: 12px;
+  backface-visibility: hidden;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+  overflow: hidden;
+}
+
+.card-back {
+  background: linear-gradient(135deg, #c2185b, #e91e8c);
+  border: 2px solid rgba(255,180,200,0.3);
+  color: white;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.card-front {
+  background: #111;
+  transform: rotateY(180deg);
+  border: 2px solid rgba(255,150,180,0.3);
+}
+
+.card-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+.card.matched .card-face.card-front {
+  box-shadow: 0 0 25px rgba(255,100,150,0.8);
+  animation: matchPulse 0.5s ease;
+}
+
+@keyframes matchPulse {
+  0%, 100% { transform: rotateY(180deg) scale(1); }
+  50% { transform: rotateY(180deg) scale(1.08); }
+}
+
+/* Win overlay */
+.win-overlay {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.85);
+  z-index: 80;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.5s;
+  backdrop-filter: blur(8px);
+}
+.win-overlay.show { opacity: 1; pointer-events: all; }
+
+.win-card {
+  background: linear-gradient(135deg, #ff85a1, #e91e8c);
+  border-radius: 25px;
+  padding: 40px 50px;
+  text-align: center;
+  color: white;
+  box-shadow: 0 20px 60px rgba(233,30,140,0.5);
+  animation: popIn 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0) rotate(-10deg); }
+  80% { transform: scale(1.05) rotate(2deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.win-emoji { font-size: 60px; display: block; margin-bottom: 15px; }
+.win-title { font-family: 'Dancing Script', cursive; font-size: 36px; }
+.win-sub { font-size: 15px; opacity: 0.85; margin-top: 8px; }
+.btn-continue {
+  margin-top: 25px;
+  background: white;
+  color: #e91e8c;
+  border: none;
+  padding: 14px 35px;
+  border-radius: 50px;
+  font-family: 'Dancing Script', cursive;
+  font-size: 22px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+}
+.btn-continue:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+
+/* =============== QUIZ SECTION =============== */
+#quiz-section { justify-content: center; padding: 20px; }
+
+.quiz-box {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,150,200,0.2);
+  border-radius: 25px;
+  padding: 30px;
+  max-width: 500px;
+  width: 100%;
+  backdrop-filter: blur(10px);
+}
+
+.quiz-progress { display: flex; gap: 8px; margin-bottom: 25px; justify-content: center; }
+.progress-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: rgba(255,150,200,0.3);
+  border: 1.5px solid rgba(255,150,200,0.5);
+  transition: all 0.3s;
+}
+.progress-dot.done { background: #e91e8c; border-color: #e91e8c; }
+
+.quiz-question {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(20px, 4vw, 28px);
+  color: #ffd6e0;
+  text-align: center;
+  margin-bottom: 25px;
+  line-height: 1.4;
+}
+
+.quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.quiz-option {
+  background: rgba(255,255,255,0.07);
+  border: 1.5px solid rgba(255,150,200,0.25);
+  border-radius: 15px;
+  padding: 14px 12px;
+  color: rgba(255,200,220,0.9);
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.quiz-option:hover { background: rgba(255,150,200,0.15); border-color: rgba(255,150,200,0.5); }
+.quiz-option.correct { background: rgba(76,175,80,0.2); border-color: #4caf50; color: #a5d6a7; }
+.quiz-option.wrong { background: rgba(244,67,54,0.2); border-color: #f44336; color: #ef9a9a; }
+.quiz-option:disabled, .quiz-option.disabled { cursor: default; }
+
+.quiz-feedback {
+  text-align: center;
+  margin-top: 20px;
+  font-family: 'Dancing Script', cursive;
+  font-size: 24px;
+  min-height: 40px;
+  transition: all 0.3s;
+}
+.feedback-correct { color: #a5d6a7; }
+.feedback-wrong { color: #ef9a9a; }
+
+/* Confetti */
+.confetti-piece {
+  position: fixed;
+  width: 10px; height: 10px;
+  pointer-events: none;
+  z-index: 200;
+  animation: confettiFall linear forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* =============== LUCKY GAME =============== */
+#lucky-section { justify-content: center; }
+
+.lucky-container { max-width: 420px; width: 100%; }
+
+.lucky-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(32px, 6vw, 56px);
+  text-align: center;
+  margin-bottom: 5px;
+  background: linear-gradient(135deg, #ffd700, #ff8c00, #ffd700);
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShift 3s linear infinite;
+  filter: drop-shadow(0 0 15px rgba(255,200,0,0.4));
+}
+@keyframes goldShift { 0%{background-position:0%} 100%{background-position:200%} }
+
+.lucky-subtitle { text-align: center; color: rgba(255,220,150,0.7); font-size: 13px; margin-bottom: 20px; letter-spacing: 2px; }
+
+.lucky-board {
+  background: linear-gradient(145deg, #1a0a00, #2a1500);
+  border: 2px solid rgba(255,180,0,0.3);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 10px 40px rgba(255,150,0,0.15), inset 0 1px 0 rgba(255,220,100,0.1);
+}
+
+.bet-display { text-align: center; margin-bottom: 20px; }
+.bet-label { color: rgba(255,200,100,0.7); font-size: 12px; letter-spacing: 2px; }
+.bet-amount {
+  font-family: 'Dancing Script', cursive;
+  font-size: 36px;
+  color: #ffd700;
+  filter: drop-shadow(0 0 10px rgba(255,215,0,0.5));
+}
+
+.choice-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.choice-btn {
+  background: linear-gradient(145deg, #2a1500, #3d2000);
+  border: 2px solid rgba(255,180,0,0.2);
+  border-radius: 15px;
+  padding: 15px 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: center;
+}
+.choice-btn .choice-label { font-family: 'Dancing Script', cursive; font-size: 32px; color: #c8a060; display: block; }
+.choice-btn .choice-count { font-size: 11px; color: rgba(200,160,96,0.6); margin-top: 4px; }
+.choice-btn.selected-tai { background: linear-gradient(145deg, #1a2a00, #2a3d00); border-color: #8bc34a; }
+.choice-btn.selected-tai .choice-label { color: #8bc34a; }
+.choice-btn.selected-xiu { background: linear-gradient(145deg, #1a0000, #2a1500); border-color: #f44336; }
+.choice-btn.selected-xiu .choice-label { color: #f44336; }
+
+.vs-badge {
+  background: radial-gradient(circle, #3d2000, #2a1500);
+  border: 2px solid rgba(255,180,0,0.3);
+  border-radius: 50%;
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #ffd700; font-size: 14px;
+}
+
+.dice-area {
+  display: flex; justify-content: center; gap: 15px;
+  margin: 15px 0;
+  min-height: 80px; align-items: center;
+}
+
+.dice {
+  width: 65px; height: 65px;
+  background: linear-gradient(145deg, #ff3030, #cc0000);
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,100,100,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  transform: perspective(200px) rotateX(10deg);
+  transition: all 0.1s;
+}
+.dice.rolling { animation: diceRoll 0.1s ease-in-out infinite; }
+@keyframes diceRoll {
+  0% { transform: perspective(200px) rotateX(10deg) rotateZ(-5deg); }
+  50% { transform: perspective(200px) rotateX(10deg) rotateZ(5deg) scale(1.05); }
+  100% { transform: perspective(200px) rotateX(10deg) rotateZ(-5deg); }
+}
+
+.timer-bar-wrap { height: 8px; background: rgba(255,150,0,0.2); border-radius: 4px; overflow: hidden; margin: 10px 0; }
+.timer-bar { height: 100%; background: linear-gradient(to right, #ffd700, #ff8c00); border-radius: 4px; transition: width linear; width: 100%; }
+
+.lucky-result {
+  text-align: center;
+  font-family: 'Dancing Script', cursive;
+  font-size: 28px;
+  min-height: 50px;
+  margin: 10px 0;
+  transition: all 0.4s;
+}
+
+.btn-roll {
+  width: 100%;
+  background: linear-gradient(135deg, #ffd700, #ff8c00);
+  border: none;
+  border-radius: 15px;
+  padding: 14px;
+  font-family: 'Dancing Script', cursive;
+  font-size: 22px;
+  color: #1a0800;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 20px rgba(255,150,0,0.4);
+  transition: all 0.2s;
+}
+.btn-roll:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,150,0,0.5); }
+.btn-roll:disabled { opacity: 0.5; cursor: default; }
+
+.prize-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.9); z-index: 90;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.5s;
+}
+.prize-overlay.show { opacity: 1; pointer-events: all; }
+
+.prize-box {
+  font-size: 120px;
+  cursor: pointer;
+  animation: prizeBounce 1s ease-in-out infinite;
+  filter: drop-shadow(0 0 30px rgba(255,215,0,0.8));
+  transition: transform 0.3s;
+}
+.prize-box:hover { transform: scale(1.1); }
+@keyframes prizeBounce {
+  0%,100%{transform:scale(1) rotate(-3deg);}
+  50%{transform:scale(1.08) rotate(3deg);}
+}
+.prize-hint { color: rgba(255,220,150,0.7); font-size: 14px; margin-top: 15px; letter-spacing: 2px; }
+
+.prize-message {
+  font-family: 'Dancing Script', cursive;
+  font-size: 32px;
+  color: #ffd700;
+  text-align: center;
+  max-width: 80%;
+  animation: fadeUp 0.8s ease;
+}
+.prize-sub { color: rgba(255,220,150,0.8); text-align: center; margin-top: 10px; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+.btn-to-gift {
+  margin-top: 30px;
+  background: linear-gradient(135deg, #ffd700, #ff8c00);
+  border: none;
+  padding: 14px 40px;
+  border-radius: 50px;
+  font-family: 'Dancing Script', cursive;
+  font-size: 22px;
+  color: #1a0800;
+  cursor: pointer;
+  box-shadow: 0 5px 20px rgba(255,150,0,0.5);
+  transition: all 0.2s;
+  display: none;
+}
+.btn-to-gift.show { display: block; }
+.btn-to-gift:hover { transform: translateY(-2px); }
+</style>
+</head>
+<body>
+
+<!-- ======== MEMORY GAME ======== -->
+<section class="game-section active" id="memory-section">
+  <div class="game-header">
+    <div class="game-title">🃏 Lật Thẻ Kỷ Niệm</div>
+    <div class="game-subtitle">Tìm các cặp ảnh giống nhau ❤️</div>
+  </div>
+  <div class="memory-grid" id="memoryGrid"></div>
+</section>
+
+<!-- ======== QUIZ ======== -->
+<section class="game-section" id="quiz-section">
+  <div class="game-header">
+    <div class="game-title">💭 Em Có Nhớ Không?</div>
+    <div class="game-subtitle">5 câu hỏi về chúng ta 🌸</div>
+  </div>
+  <div class="quiz-box">
+    <div class="quiz-progress" id="quizProgress"></div>
+    <div class="quiz-question" id="quizQuestion"></div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+  </div>
+</section>
+
+<!-- ======== LUCKY GAME ======== -->
+<section class="game-section" id="lucky-section">
+  <div class="lucky-container">
+    <div class="lucky-title">🎲 Tài Xỉu May Mắn</div>
+    <div class="lucky-subtitle">CHỌN TÀI HOẶC XỈU</div>
+    <div class="lucky-board">
+      <div class="bet-display">
+        <div class="bet-label">CƯỢC</div>
+        <div class="bet-amount">500,000đ</div>
+      </div>
+      <div class="choice-row">
+        <div class="choice-btn" id="tai-btn" onclick="selectChoice('tai')">
+          <span class="choice-label">TÀI</span>
+          <span class="choice-count">Tổng 11–18</span>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="choice-btn" id="xiu-btn" onclick="selectChoice('xiu')">
+          <span class="choice-label">XỈU</span>
+          <span class="choice-count">Tổng 3–10</span>
+        </div>
+      </div>
+      <div class="timer-bar-wrap"><div class="timer-bar" id="timerBar"></div></div>
+      <div class="dice-area" id="diceArea">
+        <div class="dice">🎲</div>
+        <div class="dice">🎲</div>
+        <div class="dice">🎲</div>
+      </div>
+      <div class="lucky-result" id="luckyResult"></div>
+      <button class="btn-roll" id="rollBtn" onclick="rollDice()">🎯 Tung Xúc Xắc</button>
+    </div>
+  </div>
+</section>
+
+<!-- Win overlays -->
+<div class="win-overlay" id="memoryWin">
+  <div class="win-card">
+    <span class="win-emoji">🎉</span>
+    <div class="win-title">Ghép xong rồi!</div>
+    <div class="win-sub">Em giỏi lắm ❤️</div>
+    <button class="btn-continue" onclick="goToQuiz()">Chơi tiếp ➜</button>
+  </div>
+</div>
+
+<div class="win-overlay" id="quizWin">
+  <div class="win-card">
+    <span class="win-emoji">💖</span>
+    <div class="win-title">Hoàn thành quiz!</div>
+    <div class="win-sub">Em nhớ giỏi quá 🥰</div>
+    <button class="btn-continue" onclick="goToLucky()">Tiếp tục ➜</button>
+  </div>
+</div>
+
+<!-- Prize overlay -->
+<div class="prize-overlay" id="prizeOverlay">
+  <div id="prizeContent">
+    <div class="prize-box" id="giftBox" onclick="openGift()">🎁</div>
+    <div class="prize-hint">Bấm vào hộp quà!</div>
+  </div>
+  <div id="prizeMsg" style="display:none; text-align:center;">
+    <div class="prize-message" id="prizeMsgText"></div>
+    <div class="prize-sub" id="prizeMsgSub"></div>
+    <button class="btn-to-gift" id="toGiftBtn" onclick="goToGift()">Xem quà thật ➜</button>
+  </div>
+</div>
+
+<script>
+// =====================================================
+// ĐỔI ẢNH TẠI ĐÂY — 8 ảnh khác nhau, mỗi ảnh 1 cặp
+// =====================================================
+const photoCards = [
+  'birthday/19.jpg',   // cặp 1
+  'birthday/binhhung.jpg',   // cặp 2
+  'birthday/dalat1.jpg',   // cặp 3
+  'birthday/giangsinh.jpg',   // cặp 4
+  'birthday/ngaycuoi.jpg',   // cặp 5
+  'birthday/totnghiep.jpg',   // cặp 6
+  'birthday/tet2025.jpg',   // cặp 7
+  'birthday/17.jpg',   // cặp 8
+];
+// =====================================================
+
+// Tạo 16 thẻ (8 cặp) và shuffle ngẫu nhiên
+let cards = [...photoCards, ...photoCards]
+  .map((src, i) => ({ src, id: i }))
+  .sort(() => Math.random() - 0.5);
+
+let flipped = [], matched = 0, canFlip = true;
+const grid = document.getElementById('memoryGrid');
+
+cards.forEach((card) => {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.dataset.src = card.src;
+  el.innerHTML = `
+    <div class="card-inner">
+      <div class="card-face card-back">💝</div>
+      <div class="card-face card-front">
+        <img src="${card.src}" alt="ảnh kỷ niệm" loading="lazy">
+      </div>
+    </div>`;
+  el.addEventListener('click', () => flipCard(el));
+  grid.appendChild(el);
+});
+
+function flipCard(card) {
+  if (!canFlip || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  card.classList.add('flipped');
+  flipped.push(card);
+
+  if (flipped.length === 2) {
+    canFlip = false;
+    setTimeout(() => {
+      const [a, b] = flipped;
+      if (a.dataset.src === b.dataset.src) {
+        a.classList.add('matched');
+        b.classList.add('matched');
+        matched++;
+        playSound('match');
+        spawnConfetti(a.getBoundingClientRect());
+        if (matched === photoCards.length) {
+          setTimeout(() => document.getElementById('memoryWin').classList.add('show'), 600);
+        }
+      } else {
+        a.classList.remove('flipped');
+        b.classList.remove('flipped');
+        playSound('miss');
+      }
+      flipped = [];
+      canFlip = true;
+    }, 900);
+  }
+}
+
+// ===== QUIZ =====
+const quizData = [
+  {
+    q: 'Ngày đầu tiên chúng ta gặp nhau là khi nào? 💕',
+    opts: ['Lớp 10', 'Ngân Hà', 'Núi Cúi', 'Lớp 11'],
+    ans: 3
+  },
+  {
+    q: 'Bé thích ăn món gì nhất? 🍜',
+    opts: ['Jolibee', 'Bánh mì', 'Phở bò', 'Cơm tấm'],
+    ans: 0
+  },
+  {
+    q: 'Màu sắc yêu thích của Anh là gì? 🎨',
+    opts: ['Xanh dương', 'Hồng nhạt', 'Đen, Trắng', 'Đỏ'],
+    ans: 2
+  },
+  {
+    q: 'Idol của anh là ai?😎',
+    opts: ['HT2', 'Sơn Tùng MTP', 'Bray', 'Đen Vâu'],
+    ans: 1
+  },
+  {
+    q: 'Ngày anh đi philipin là ngày bao nhiêu? 🎵',
+    opts: ['6 tháng 3', '25 tháng 5', '30 tháng 6', '7 tháng 8'],
+    ans: 3
+  }
+];
+
+let currentQ = 0;
+
+function renderQuiz() {
+  const progress = document.getElementById('quizProgress');
+  const question = document.getElementById('quizQuestion');
+  const options = document.getElementById('quizOptions');
+  const feedback = document.getElementById('quizFeedback');
+
+  progress.innerHTML = '';
+  quizData.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot' + (i < currentQ ? ' done' : '');
+    progress.appendChild(dot);
+  });
+
+  const q = quizData[currentQ];
+  question.textContent = q.q;
+  feedback.textContent = '';
+  feedback.className = 'quiz-feedback';
+
+  options.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => answerQuiz(i, btn));
+    options.appendChild(btn);
+  });
+}
+
+function answerQuiz(idx, btn) {
+  const q = quizData[currentQ];
+  const allBtns = document.querySelectorAll('.quiz-option');
+  allBtns.forEach(b => { b.classList.add('disabled'); b.style.pointerEvents = 'none'; });
+
+  const feedback = document.getElementById('quizFeedback');
+
+  if (idx === q.ans) {
+    btn.classList.add('correct');
+    feedback.textContent = 'Đúng rồi ❤️ em nhớ giỏi quá';
+    feedback.className = 'quiz-feedback feedback-correct';
+    playSound('correct');
+    spawnConfettiCenter();
+    currentQ++;
+    if (currentQ >= quizData.length) {
+      setTimeout(() => document.getElementById('quizWin').classList.add('show'), 1500);
+    } else {
+      setTimeout(renderQuiz, 1500);
+    }
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.ans].classList.add('correct');
+    feedback.textContent = 'Bé Heo không đúng rồi 😝';
+    feedback.className = 'quiz-feedback feedback-wrong';
+    playSound('wrong');
+    setTimeout(renderQuiz, 1800);
+  }
+}
+
+// ===== LUCKY GAME =====
+let selectedChoice = null;
+let rolling = false;
+const diceFaces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+
+function selectChoice(c) {
+  if (rolling) return;
+  selectedChoice = c;
+  document.getElementById('tai-btn').className = 'choice-btn' + (c === 'tai' ? ' selected-tai' : '');
+  document.getElementById('xiu-btn').className = 'choice-btn' + (c === 'xiu' ? ' selected-xiu' : '');
+}
+
+function rollDice() {
+  if (!selectedChoice) { alert('Hãy chọn Tài hoặc Xỉu trước nhé! 😊'); return; }
+  if (rolling) return;
+  rolling = true;
+
+  const btn = document.getElementById('rollBtn');
+  btn.disabled = true;
+  btn.textContent = '🎲 Đang tung...';
+  document.getElementById('luckyResult').textContent = '';
+
+  const bar = document.getElementById('timerBar');
+  bar.style.transition = 'width 3s linear';
+  bar.style.width = '0%';
+
+  const diceEls = document.querySelectorAll('.dice');
+  diceEls.forEach(d => d.classList.add('rolling'));
+
+  let rollInterval = setInterval(() => {
+    diceEls.forEach(d => d.textContent = diceFaces[Math.floor(Math.random() * 6)]);
+  }, 100);
+
+  setTimeout(() => {
+    clearInterval(rollInterval);
+    diceEls.forEach(d => d.classList.remove('rolling'));
+
+    const vals = [
+      Math.floor(Math.random() * 6) + 1,
+      Math.floor(Math.random() * 6) + 1,
+      Math.floor(Math.random() * 6) + 1
+    ];
+    diceEls.forEach((d, i) => d.textContent = diceFaces[vals[i] - 1]);
+
+    const total = vals.reduce((a, b) => a + b, 0);
+    const result = total >= 11 ? 'tai' : 'xiu';
+    const win = result === selectedChoice;
+
+    const resultEl = document.getElementById('luckyResult');
+    resultEl.textContent = `Tổng: ${total} → ${result === 'tai' ? 'TÀI' : 'XỈU'}`;
+    resultEl.style.color = win ? '#a5d6a7' : '#ef9a9a';
+
+    setTimeout(() => showPrize(win), 800);
+    rolling = false;
+  }, 3000);
+}
+
+function showPrize(win) {
+  document.getElementById('prizeOverlay').classList.add('show');
+  if (win) {
+    document.getElementById('prizeContent').style.display = 'block';
+    document.getElementById('prizeMsg').style.display = 'none';
+  } else {
+    document.getElementById('prizeContent').style.display = 'none';
+    document.getElementById('prizeMsg').style.display = 'block';
+    document.getElementById('prizeMsgText').textContent = '😅 Chúc bé may mắn năm sau';
+    document.getElementById('prizeMsgSub').textContent = 'Nhưng có một điều anh chắc chắn... 💕';
+    setTimeout(() => document.getElementById('toGiftBtn').classList.add('show'), 1500);
+  }
+}
+
+function openGift() {
+  document.getElementById('prizeContent').style.display = 'none';
+  document.getElementById('prizeMsg').style.display = 'block';
+  document.getElementById('prizeMsgText').textContent = '🎁 Tối nay sẽ có quà cho bé!';
+  document.getElementById('prizeMsgSub').textContent = 'Bé nhớ mong quà nhé! ❤️';
+  spawnConfettiCenter();
+  setTimeout(() => document.getElementById('toGiftBtn').classList.add('show'), 1500);
+}
+
+function goToGift() {
+  document.body.style.transition = 'opacity 0.8s';
+  document.body.style.opacity = '0';
+  setTimeout(() => window.location.href = 'gift.html', 800);
+}
+
+function goToQuiz() {
+  document.getElementById('memoryWin').classList.remove('show');
+  document.getElementById('memory-section').classList.remove('active');
+  document.getElementById('quiz-section').classList.add('active');
+  renderQuiz();
+}
+
+function goToLucky() {
+  document.getElementById('quizWin').classList.remove('show');
+  document.getElementById('quiz-section').classList.remove('active');
+  document.getElementById('lucky-section').classList.add('active');
+}
+
+// Sound
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function getAudioCtx() { if (!audioCtx) audioCtx = new AudioCtx(); return audioCtx; }
+
+function playSound(type) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    if (type === 'match') {
+      osc.frequency.setValueAtTime(523, ctx.currentTime);
+      osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1);
+      osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2);
+    } else if (type === 'correct') {
+      osc.frequency.setValueAtTime(440, ctx.currentTime);
+      osc.frequency.setValueAtTime(550, ctx.currentTime + 0.1);
+      osc.frequency.setValueAtTime(660, ctx.currentTime + 0.2);
+      osc.frequency.setValueAtTime(880, ctx.currentTime + 0.3);
+    } else if (type === 'wrong') {
+      osc.frequency.setValueAtTime(300, ctx.currentTime);
+      osc.frequency.setValueAtTime(200, ctx.currentTime + 0.15);
+    } else if (type === 'miss') {
+      osc.frequency.setValueAtTime(200, ctx.currentTime);
+      osc.frequency.setValueAtTime(150, ctx.currentTime + 0.1);
+    }
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.5);
+  } catch(e) {}
+}
+
+// Confetti
+function spawnConfetti(rect) {
+  for (let i = 0; i < 15; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    const colors = ['#ff85a1','#ffd6e0','#e91e8c','#ff6b9d','#ffb3c6','#fff'];
+    c.style.cssText = `
+      left:${rect.left + rect.width/2 + (Math.random()-0.5)*60}px;
+      top:${rect.top}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      border-radius:${Math.random()>0.5?'50%':'3px'};
+      width:${Math.random()*8+5}px; height:${Math.random()*8+5}px;
+      animation-duration:${Math.random()*1+0.8}s;
+      animation-delay:${Math.random()*0.2}s;`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2000);
+  }
+}
+
+function spawnConfettiCenter() {
+  for (let i = 0; i < 30; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    const colors = ['#ff85a1','#ffd6e0','#e91e8c','#ffd700','#fff','#a5d6a7'];
+    c.style.cssText = `
+      left:${20+Math.random()*60}%; top:30%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      border-radius:${Math.random()>0.5?'50%':'3px'};
+      width:${Math.random()*10+5}px; height:${Math.random()*10+5}px;
+      animation-duration:${Math.random()*1.5+1}s;
+      animation-delay:${Math.random()*0.3}s;`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2500);
+  }
+}
+
+// Particles background
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 6 + 2;
+  p.style.cssText = `
+    width:${size}px; height:${size}px;
+    background:rgba(255,150,200,${Math.random()*0.3+0.1});
+    left:${Math.random()*100}%;
+    animation-duration:${Math.random()*8+6}s;
+    animation-delay:${Math.random()*6}s;`;
+  document.body.appendChild(p);
+}
+</script>
+</body>
+</html>

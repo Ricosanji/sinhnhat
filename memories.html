@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kỷ Niệm Của Chúng Ta 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Nunito:wght@300;400;600;800&family=Cormorant+Garamond:ital,wght@1,300;1,600&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #0a0510;
+  overflow: hidden;
+  width: 100vw; height: 100vh;
+  font-family: 'Nunito', sans-serif;
+}
+
+/* Gradient background */
+#bg {
+  position: fixed;
+  width: 100%; height: 100%;
+  background: radial-gradient(ellipse at 20% 50%, #1a0520 0%, #0a0510 50%, #050210 100%);
+  z-index: 0;
+}
+
+/* Particle canvas */
+#particle-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Intro text */
+#intro-text {
+  position: fixed;
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  pointer-events: none;
+  background: #0a0510;
+  transition: opacity 1.2s ease;
+}
+#intro-text.fadeout { opacity: 0; }
+
+.intro-line {
+  font-family: 'Dancing Script', cursive;
+  color: white;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: center;
+}
+
+.intro-line.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.intro-line:nth-child(1) { font-size: clamp(48px, 8vw, 90px); color: #ffd6e0; filter: drop-shadow(0 0 20px rgba(255,150,180,0.6)); text-shadow: 0 0 40px rgba(255,100,150,0.8); }
+.intro-line:nth-child(2) { font-size: clamp(22px, 3.5vw, 40px); color: #ffb3c6; margin-top: 10px; font-style: italic; text-shadow: 0 0 20px rgba(255,150,180,0.5); }
+.intro-line:nth-child(3) { font-size: clamp(16px, 2vw, 22px); color: rgba(255,210,230,0.9); margin-top: 15px; letter-spacing: 4px; font-family: 'Nunito', sans-serif; text-transform: uppercase; }
+
+/* Photo strip - horizontal scrolling */
+.photo-lane {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.photo-lane.lane-1 { top: 15%; }
+.photo-lane.lane-2 { top: 42%; }
+.photo-lane.lane-3 { top: 68%; }
+
+.photo-item {
+  flex-shrink: 0;
+  position: relative;
+  cursor: pointer;
+  pointer-events: all;
+  transition: transform 0.3s ease;
+}
+
+.photo-item:hover { transform: scale(1.05) rotate(0deg) !important; }
+
+.photo-frame {
+  background: white;
+  padding: 8px 8px 30px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  position: relative;
+  overflow: visible;
+}
+
+.photo-placeholder {
+  width: 180px; height: 140px;
+  background: linear-gradient(135deg, #fce4ec, #f8bbd0, #f48fb1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.photo-placeholder img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-placeholder .emoji-placeholder {
+  font-size: 48px;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.2));
+}
+
+.photo-label {
+  position: absolute;
+  bottom: 5px; left: 0; right: 0;
+  text-align: center;
+  font-family: 'Dancing Script', cursive;
+  font-size: 13px;
+  color: #555;
+}
+
+/* Photo expanded overlay */
+#photo-overlay {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.9);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+  backdrop-filter: blur(10px);
+}
+
+#photo-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.overlay-photo-frame {
+  background: white;
+  padding: 12px 12px 50px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+  transform: scale(0.5) rotate(-5deg);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  max-width: 85vw;
+}
+
+#photo-overlay.active .overlay-photo-frame {
+  transform: scale(1) rotate(-1deg);
+}
+
+.overlay-photo-img {
+  width: min(350px, 75vw);
+  height: min(280px, 55vw);
+  object-fit: cover;
+  display: block;
+}
+
+.overlay-photo-emoji {
+  width: min(350px, 75vw);
+  height: min(280px, 55vw);
+  background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80px;
+}
+
+.overlay-info {
+  text-align: center;
+  margin-top: 20px;
+  color: white;
+}
+
+.overlay-date {
+  font-family: 'Dancing Script', cursive;
+  font-size: 24px;
+  color: #ffd6e0;
+}
+
+.overlay-place {
+  font-size: 14px;
+  color: rgba(255,200,220,0.7);
+  letter-spacing: 2px;
+  margin-top: 5px;
+  text-transform: uppercase;
+}
+
+.overlay-close {
+  margin-top: 15px;
+  cursor: pointer;
+  color: rgba(255,200,220,0.5);
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+/* Next page button */
+#next-btn {
+  position: fixed;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+#next-btn.show {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.btn-next {
+  background: linear-gradient(135deg, #ff85a1, #ff6b9d);
+  color: white;
+  border: none;
+  padding: 16px 40px;
+  border-radius: 50px;
+  font-family: 'Dancing Script', cursive;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 10px 40px rgba(255,107,157,0.4);
+  animation: floatBtn 3s ease-in-out infinite;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-next:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 50px rgba(255,107,157,0.6);
+}
+
+@keyframes floatBtn {
+  0%, 100% { transform: translateX(-0px) translateY(0); }
+  50% { transform: translateX(0px) translateY(-8px); }
+}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="particle-canvas"></canvas>
+
+<div id="intro-text">
+  <div class="intro-line">Những Kỷ Niệm</div>
+  <div class="intro-line">Của Chúng Ta 💕</div>
+  <div class="intro-line">Mỗi khoảnh khắc đều đáng nhớ</div>
+</div>
+
+<!-- Photo lanes -->
+<div class="photo-lane lane-1" id="lane1"></div>
+<div class="photo-lane lane-2" id="lane2"></div>
+<div class="photo-lane lane-3" id="lane3"></div>
+
+<!-- Photo overlay -->
+<div id="photo-overlay">
+  <div class="overlay-photo-frame">
+  </div>
+  <div class="overlay-info">
+    <div class="overlay-label" id="overlay-label" style="font-family:'Dancing Script',cursive;font-size:20px;color:#ffd6e0;margin-bottom:6px;"></div>
+    <div class="overlay-date" id="overlay-date"></div>
+    <div class="overlay-place" id="overlay-place"></div>
+  </div>
+  <div class="overlay-close" onclick="closeOverlay()">✕ Đóng lại</div>
+</div>
+
+<div id="next-btn">
+  <button class="btn-next" onclick="goNext()">Tiếp tục ➜</button>
+</div>
+
+<script>
+const photos = [
+  { label: 'Chuyến đi đảo🏝️', date: '3 Tháng 6, 2024', place: '📍 Đảo Bình Hưng', src: 'birthday/binhhung.jpg' },
+  { label: 'Hoàng hôn cùng nhau🌅', date: '2 Tháng 7, 2024', place: '📍 Bãi Biển', src: 'birthday/vungtau2t7.jpg' },
+  { label: 'Khí lạnh♥️', date: '2 Tháng 7, 2024', place: '📍 Đà Lạt', src: 'birthday/dalat.jpg' },
+  { label: 'Ngày đi chơi', date: '2 Tháng 7, 2024', place: '📍 Đà Lạt', src: 'birthday/dalat1.jpg' },
+  { label: 'Ảnh tết 2024🎆', date: '13 Tháng 2, 2024', place: '📍 Nhà Thờ Võ Dõng', src: 'birthday/tet2025.jpg' },
+  { label: 'Merry Christmas🎄', date: '25 Tháng 12, 2023', place: '📍 Coffee Vincom', src: 'birthday/giangsinh.jpg' },
+  { label: 'Happy Anniversary💞', date: '2 Tháng 7, 2024', place: '📍 Phòng Trọ', src: 'birthday/500days.jpg' },
+  { label: 'Cà Phê Mới Lớn🍷', date: '21 Tháng 1, 2023', place: '📍 Coffee Gia Kiệm', src: 'birthday/coffeedautien.jpg' },
+  { label: 'Ngày Về Nước Bên Em', date: '21 Tháng 1, 2023', place: '📍 Gia Kiệm', src: 'birthday/12.jpg' },
+  { label: 'Đi Lễ Cùng Em', date: '21 Tháng 1, 2023', place: '📍 Giáo Xứ Bạch Lâm', src: 'birthday/13.jpg' },
+  { label: 'Tốt Nghiệp Cùng Em', date: '26 Tháng 5, 2022', place: '📍 Trường THCS Thống Nhất B', src: 'birthday/totnghiep.jpg' },
+  { label: 'Thời Không Lông😂', date: '2 Tháng 7, 2022', place: '📍 Biển Tre', src: 'birthday/14.jpg' },
+  { label: 'Tốt Nghiệp Cùng Em', date: '26 Tháng 5, 2022', place: '📍 Phúc Dương Studio', src: 'birthday/15.jpg' },
+  { label: 'Ngày Cuối Anh Đi😢', date: '5 Tháng 8, 2022', place: '📍 Coffee Gia Kiệm', src: 'birthday/ngaycuoi.jpg' },
+  { label: 'Ngày Đầu Lên Xì Phố🚲', date: '3 Tháng 3, 2023', place: '📍 Phố Đi Bộ Q1', src: 'birthday/16.jpg' },
+  { label: 'Tắm Biển Cùng Em🌊', date: '8 Tháng 11, 2025', place: '📍 Vũng Tàu', src: 'birthday/17.jpg' },
+  { label: 'Photobooth Cùng Em📸', date: '12 Tháng 10, 2025', place: '📍 Biên Hòa', src: 'birthday/18.jpg' },
+  { label: 'Kỉ Niệm Cùng Em', date: '8 Tháng 11, 2025', place: '📍 Vũng Tàu', src: 'birthday/19.jpg' },
+];
+
+// Build lanes
+const laneConfigs = [
+  { el: document.getElementById('lane1'), indices: [0,1,2,3,4,5], dir: 1,  speed: 28 },
+  { el: document.getElementById('lane2'), indices: [6,7,8,9,10,11], dir: -1, speed: 22 },
+  { el: document.getElementById('lane3'), indices: [12,13,14,15,16,17], dir: 1, speed: 25 },
+];
+
+const rotations = [-3, 1.5, -1, 2.5, -2, 3, -1.5, 2, -2.5, 1, -3.5, 2];
+
+function makePhotoItem(idx) {
+  const p = photos[idx];
+  const item = document.createElement('div');
+  item.className = 'photo-item';
+  item.style.cssText = `flex-shrink:0; transform: rotate(${rotations[idx % rotations.length]}deg); cursor:pointer;`;
+  item.innerHTML = `
+    <div class="photo-frame">
+      <div class="photo-placeholder">
+        ${p.src ? `<img src="${p.src}" alt="${p.label}">` : `<span class="emoji-placeholder">${p.emoji}</span>`}
+      </div>
+      <div class="photo-label">${p.label}</div>
+    </div>`;
+  item.addEventListener('click', () => openOverlay(idx));
+  return item;
+}
+
+// Build each lane with enough duplicates to fill viewport seamlessly
+laneConfigs.forEach(lane => {
+  const track = document.createElement('div');
+  track.style.cssText = 'display:flex; gap:25px; align-items:center; will-change:transform;';
+  lane.track = track;
+  lane.el.appendChild(track);
+
+  // Add items x4 so there's always content filling the screen
+  for (let rep = 0; rep < 4; rep++) {
+    lane.indices.forEach(idx => {
+      track.appendChild(makePhotoItem(idx));
+    });
+  }
+  lane.el.style.overflow = 'visible';
+});
+
+// After DOM paint, measure and start animating
+requestAnimationFrame(() => {
+  laneConfigs.forEach(lane => {
+    // Half the track = one full set of items repeated twice
+    lane.halfW = lane.track.scrollWidth / 2;
+    // Start: dir=1 starts at 0 (scrolls left → reset at -halfW)
+    //        dir=-1 starts at -halfW (scrolls right → reset at 0)
+    lane.pos = lane.dir === 1 ? 0 : -lane.halfW;
+  });
+  animateLanes();
+});
+
+function animateLanes() {
+  laneConfigs.forEach(lane => {
+    if (lane.halfW === undefined) return;
+    lane.pos -= lane.dir * (lane.speed / 60); // px per frame at 60fps
+
+    // Seamless reset
+    if (lane.dir === 1 && lane.pos <= -lane.halfW) lane.pos += lane.halfW;
+    if (lane.dir === -1 && lane.pos >= 0)          lane.pos -= lane.halfW;
+
+    lane.track.style.transform = `translateX(${lane.pos}px)`;
+  });
+  requestAnimationFrame(animateLanes);
+}
+
+// Particle canvas
+const pCanvas = document.getElementById('particle-canvas');
+const pCtx = pCanvas.getContext('2d');
+pCanvas.width = window.innerWidth;
+pCanvas.height = window.innerHeight;
+
+const particles = [];
+for (let i = 0; i < 80; i++) {
+  particles.push({
+    x: Math.random() * pCanvas.width,
+    y: Math.random() * pCanvas.height,
+    r: Math.random() * 2 + 0.5,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: -Math.random() * 0.5 - 0.1,
+    alpha: Math.random(),
+    color: ['#ffd6e0','#ffb3c6','#ff85a1','#ffe4f0'][Math.floor(Math.random()*4)]
+  });
+}
+
+function drawParticles() {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.y < -10) { p.y = pCanvas.height + 10; p.x = Math.random() * pCanvas.width; }
+    p.alpha = Math.abs(Math.sin(Date.now() * 0.001 + p.x));
+    pCtx.save();
+    pCtx.globalAlpha = p.alpha * 0.6;
+    pCtx.fillStyle = p.color;
+    pCtx.shadowColor = p.color;
+    pCtx.shadowBlur = 6;
+    pCtx.beginPath();
+    pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    pCtx.fill();
+    pCtx.restore();
+  });
+  requestAnimationFrame(drawParticles);
+}
+
+// Intro sequence
+function startIntro() {
+  const lines = document.querySelectorAll('.intro-line');
+  lines.forEach((l, i) => {
+    setTimeout(() => l.classList.add('visible'), i * 500 + 200);
+  });
+  
+  setTimeout(() => {
+    const introEl = document.getElementById('intro-text');
+    introEl.classList.add('fadeout');
+    setTimeout(() => { introEl.style.display = 'none'; }, 1200);
+  }, 2800);
+
+  setTimeout(() => {
+    document.getElementById('next-btn').classList.add('show');
+  }, 10000);
+}
+
+// Photo overlay
+function openOverlay(idx) {
+  const p = photos[idx];
+  const frame = document.querySelector('.overlay-photo-frame');
+  frame.innerHTML = p.src
+    ? `<img class="overlay-photo-img" src="${p.src}" alt="${p.label}">`
+    : `<div class="overlay-photo-emoji">${p.emoji || '💕'}</div>`;
+  document.getElementById('overlay-date').textContent = p.date;
+  document.getElementById('overlay-place').textContent = p.place;
+  document.getElementById('overlay-label').textContent = p.label;
+  document.getElementById('photo-overlay').classList.add('active');
+}
+
+function closeOverlay() {
+  document.getElementById('photo-overlay').classList.remove('active');
+}
+
+document.getElementById('photo-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeOverlay();
+});
+
+function goNext() {
+  document.body.style.transition = 'opacity 0.8s';
+  document.body.style.opacity = '0';
+  setTimeout(() => window.location.href = 'password.html', 800);
+}
+
+drawParticles();
+startIntro();
+</script>
+</body>
+</html>
